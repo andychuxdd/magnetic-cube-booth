@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="磁力方塊神探" />
+  <meta name="theme-color" content="#2563eb" />
+  <title>立體神探：磁力方塊大挑戰 (iPad 攤位版)</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- 頂部導航列 -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-logo">🧊</div>
+        <div class="brand-text">
+          <h1>立體神探：磁力方塊大挑戰</h1>
+          <p>20粒六面磁吸正方體 × 同層同色三視圖 × 360° 觸控立體旋轉</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <div class="scale-group" title="調整文字與介面大小">
+          <button id="scale-down-btn" type="button" class="scale-btn">A-</button>
+          <button id="scale-up-btn" type="button" class="scale-btn">A+</button>
+        </div>
+        <button id="sound-btn" type="button" class="icon-btn">🔊 音效</button>
+        <button id="library-btn" type="button" class="icon-btn">📚 題庫 (40+)</button>
+        <button id="settings-btn" type="button" class="icon-btn">⚙️ 設定</button>
+      </div>
+    </header>
+
+    <!-- ================= 畫面 1：攤位首頁與幸運抽獎機 ================= -->
+    <section id="screen-home" class="screen active">
+      <div class="home-grid">
+        <!-- 左側：難度分級選擇 -->
+        <div class="panel-card">
+          <h2 class="section-title">
+            <span>1️⃣ 選擇挑戰難度</span>
+            <span class="sub-note">每關上限 20 粒</span>
+          </h2>
+          <div id="tier-list" class="tier-list"></div>
+
+          <label class="random-toggle-box">
+            <span>♾️ 混入「無限隨機新組合」</span>
+            <input id="random-gen-checkbox" type="checkbox" class="random-checkbox" />
+          </label>
+        </div>
+
+        <!-- 右側：幸運抽獎轉盤舞台 -->
+        <div class="panel-card gacha-stage">
+          <div id="gacha-machine" class="gacha-machine">
+            <div class="gacha-lights">
+              <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
+              <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
+            </div>
+            <div class="slot-window">
+              <div id="slot-emoji" class="slot-emoji">🎲</div>
+              <div id="slot-title" class="slot-title">按下開始抽出你的立體關卡！</div>
+              <div id="slot-meta" class="slot-meta">
+                <span class="badge-pill" style="background:#334155;color:#fff;">內置 40 款精選彩色造型＋無限隨機題庫</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="cta-row">
+            <button id="draw-btn" type="button" class="draw-cta-btn">
+              🎲 按此開始抽獎！
+            </button>
+
+            <button id="start-mission-btn" type="button" class="start-mission-btn">
+              🚀 開始拼砌挑戰！
+            </button>
+          </div>
+
+          <div class="rules-strip">
+            <span>🔴 紅線對準桌面正面</span>
+            <span>🎨 同一層同一款顏色</span>
+            <span>📦 完成後排回 4×5 滿盒蓋印</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 畫面 2：全彩色三視圖挑戰畫面 ================= -->
+    <section id="screen-challenge" class="screen">
+      <div class="mission-bar">
+        <div class="mission-title-group">
+          <button id="back-home-btn" type="button" class="icon-btn">⬅️ 重抽</button>
+          <span id="ch-tier-badge" class="badge-pill"></span>
+          <span id="ch-title" class="mission-name"></span>
+          <span id="ch-overhang-badge" class="badge-pill" style="background:#fce7f3;color:#be185d;display:none;">🧲 含懸空磁吸</span>
+        </div>
+
+        <div id="inventory-bar" class="inventory-bar"></div>
+        <div id="timer-pill" class="timer-pill">⏱️ 01:30</div>
+      </div>
+
+      <!-- 彩色三視圖主區 -->
+      <div class="views-grid">
+        <div class="view-card front-card">
+          <div class="view-header">
+            <span class="view-title">👀 正視圖</span>
+            <span class="view-dir-tag" style="background:#fee2e2;color:#b91c1c;">🔴 正面平視</span>
+          </div>
+          <div id="svg-front" class="ortho-svg-wrap"></div>
+          <div class="view-caption">蹲下從正面平視（底部紅線＝桌面正面）</div>
+        </div>
+
+        <div class="view-card side-card">
+          <div class="view-header">
+            <span id="side-view-title" class="view-title">👉 右視圖</span>
+            <span class="view-dir-tag" style="background:#dbeafe;color:#1d4ed8;">🔵 側面平視</span>
+          </div>
+          <div id="svg-side" class="ortho-svg-wrap"></div>
+          <div id="side-view-caption" class="view-caption">從右邊平視（紅點側＝近正面）</div>
+        </div>
+
+        <div class="view-card top-card">
+          <div class="view-header">
+            <span class="view-title">⬇️ 俯視圖</span>
+            <span class="view-dir-tag" style="background:#d1fae5;color:#047857;">頂部鳥瞰</span>
+          </div>
+          <div id="svg-top" class="ortho-svg-wrap"></div>
+          <div id="top-view-caption" class="view-caption">從正上方往下看（紅底邊面向自己・藍右邊）</div>
+        </div>
+      </div>
+
+      <div id="hint-banner" class="hint-banner"></div>
+
+      <div class="challenge-footer">
+        <div class="action-group">
+          <button id="hint-btn" type="button" class="secondary-btn">💡 文字錦囊</button>
+          <button id="peek-btn" type="button" class="secondary-btn peek-btn">⚡ 3秒立體閃視提示</button>
+        </div>
+
+        <button id="reveal-btn" type="button" class="reveal-btn">
+          <div id="reveal-progress" class="reveal-progress"></div>
+          <span>✅</span>
+          <span id="reveal-btn-text">我拼好了！揭曉 3D 旋轉立體圖</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ================= 畫面 3：360° 觸控手動旋轉 3D 立體核對畫面 ================= -->
+    <section id="screen-reveal" class="screen">
+      <div class="mission-bar">
+        <div class="mission-title-group">
+          <button id="back-to-views-btn" type="button" class="icon-btn">⬅️ 返回三視圖</button>
+          <span id="rev-tier-badge" class="badge-pill"></span>
+          <span id="rev-title" class="mission-name"></span>
+        </div>
+        <span class="sub-note" style="color:#2563eb;font-weight:900;">👆 用手指拖曳畫面即可 360° 上下左右旋轉核對！</span>
+      </div>
+
+      <div class="reveal-layout">
+        <!-- 左側：360° 互動 3D 立體舞台 -->
+        <div class="canvas-card">
+          <div class="canvas-stage">
+            <canvas id="cube3d-canvas"></canvas>
+            <div class="drag-hint-pill">👆 單指拖曳自由旋轉・雙指縮放</div>
+            <div class="zoom-controls">
+              <button id="zoom-in-btn" type="button" class="zoom-btn" title="放大">＋</button>
+              <button id="zoom-out-btn" type="button" class="zoom-btn" title="縮小">－</button>
+            </div>
+          </div>
+
+          <div class="camera-bar">
+            <span class="bar-label">🎥 一鍵視角：</span>
+            <button type="button" class="cam-btn" data-snap="iso-fr">📐 右前立體</button>
+            <button type="button" class="cam-btn" data-snap="iso-bl">🔄 左後盲區</button>
+            <button type="button" class="cam-btn" data-snap="front">👀 對準正視</button>
+            <button id="snap-side-btn" type="button" class="cam-btn" data-snap="right">👉 對準右視</button>
+            <button type="button" class="cam-btn" data-snap="top">⬇️ 對準俯視</button>
+          </div>
+
+          <div class="layer-bar">
+            <span class="bar-label">🏢 逐層透視：</span>
+            <div id="layer-buttons" class="seg-group"></div>
+          </div>
+        </div>
+
+        <!-- 右側：小助手 3 秒層數密碼圖 & 過關歸位 -->
+        <div class="helper-side-card">
+          <div>
+            <h3 class="section-title" style="margin-bottom:0.4rem;">
+              <span>⚡ 小助手 3 秒層數核對</span>
+              <span class="sub-note">紅線＝正面</span>
+            </h3>
+            <div id="helper-height-svg" class="height-map-wrap"></div>
+            <p class="sub-note" style="margin:0.35rem 0 0;text-align:center;">
+              格內數字＝該位置疊高粒數（「橋」代表懸空磁吸）
+            </p>
+          </div>
+
+          <div>
+            <div class="sub-note" style="margin-bottom:0.35rem;">🔍 彩色三視圖同步對照：</div>
+            <div class="mini-views-row">
+              <div class="mini-view-box">
+                <div>正視圖</div>
+                <div id="mini-front"></div>
+              </div>
+              <div class="mini-view-box">
+                <div id="mini-side-label">右視圖</div>
+                <div id="mini-side"></div>
+              </div>
+              <div class="mini-view-box">
+                <div>俯視圖</div>
+                <div id="mini-top"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="pack-notice">
+            📦 <strong>過關蓋印前最後一步：</strong><br />
+            請將全部 20 粒磁石拼回透明盒 <strong>4 × 5 滿格</strong>，經小助手確認零遺失即可蓋印！
+          </div>
+
+          <button id="finish-next-btn" type="button" class="finish-btn">
+            🏆 核對過關！迎接下一位抽獎
+          </button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ================= 彈窗 1：3 秒立體閃視錦囊 ================= -->
+  <div id="peek-modal" class="modal-backdrop">
+    <div class="modal-card" style="max-width:34rem;">
+      <div class="modal-header">
+        <h3>⚡ 3 秒立體閃視錦囊！</h3>
+        <span id="peek-countdown" class="badge-pill" style="background:#ef4444;color:#fff;font-size:1.2rem;">3</span>
+      </div>
+      <div class="modal-body" style="text-align:center;">
+        <canvas id="peek-canvas"></canvas>
+        <p class="sub-note" style="margin:0.6rem 0 0;">快記住高低位置與每層顏色！</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= 彈窗 2：全部 40 款精選題庫一覽 ================= -->
+  <div id="library-modal" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>📚 全部 40 款精選關卡題庫（點擊可直接進入）</h3>
+        <button type="button" class="icon-btn" data-close-modal>✖ 關閉</button>
+      </div>
+      <div class="modal-body">
+        <div id="library-grid" class="library-grid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= 彈窗 3：老師攤位設定 ================= -->
+  <div id="settings-modal" class="modal-backdrop">
+    <div class="modal-card" style="max-width:44rem;">
+      <div class="modal-header">
+        <h3>⚙️ 老師攤位設定（自動儲存於本台 iPad）</h3>
+        <button type="button" class="icon-btn" data-close-modal>✔ 完成</button>
+      </div>
+      <div class="modal-body">
+        <div class="setting-row">
+          <div>
+            <div class="setting-title">🎨 彩色展示模式</div>
+            <div class="setting-desc">預設同一層使用同一款顏色（1樓藍、2樓綠、3樓黃、4樓紅），清晰顯示高度層次</div>
+          </div>
+          <div class="seg-group">
+            <button type="button" class="seg-btn" data-setting="colorMode" data-val="layer">同層同色 (預設)</button>
+            <button type="button" class="seg-btn" data-setting="colorMode" data-val="mono">單一純色 (高難度)</button>
+          </div>
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <div class="setting-title">👉 側視圖方向</div>
+            <div class="setting-desc">配合校內數學科習慣切換右視圖或左視圖</div>
+          </div>
+          <div class="seg-group">
+            <button type="button" class="seg-btn" data-setting="sideMode" data-val="right">右視圖 (預設)</button>
+            <button type="button" class="seg-btn" data-setting="sideMode" data-val="left">左視圖</button>
+          </div>
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <div class="setting-title">⏱️ 每局挑戰時限</div>
+            <div class="setting-desc">時間到僅閃爍提醒，不會強制踢出畫面</div>
+          </div>
+          <div class="seg-group">
+            <button type="button" class="seg-btn" data-setting="timerMode" data-val="90">90 秒</button>
+            <button type="button" class="seg-btn" data-setting="timerMode" data-val="120">120 秒</button>
+            <button type="button" class="seg-btn" data-setting="timerMode" data-val="180">180 秒</button>
+            <button type="button" class="seg-btn" data-setting="timerMode" data-val="0">正計時(不限)</button>
+          </div>
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <div class="setting-title">🔒 防誤觸揭曉 3D 答案</div>
+            <div class="setting-desc">開啟後需長按按鈕 1 秒才進入 3D 答案頁，防小學生誤按偷看</div>
+          </div>
+          <div class="seg-group">
+            <button type="button" class="seg-btn" data-setting="holdToReveal" data-val="false">直接點擊</button>
+            <button type="button" class="seg-btn" data-setting="holdToReveal" data-val="true">長按 1 秒揭曉</button>
+          </div>
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <div class="setting-title">🔄 抽獎防重複池</div>
+            <div class="setting-desc">系統會自動避免連續抽到相同關卡</div>
+          </div>
+          <button id="reset-history-btn" type="button" class="icon-btn">重置已抽紀錄</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="./puzzles.js"></script>
+  <script src="./engine3d.js"></script>
+  <script src="./app.js"></script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
