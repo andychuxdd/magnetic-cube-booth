@@ -65,6 +65,8 @@
       this.maxVisibleLayer = 99;
       this.zoom = 1.0;
       this.snapTo('iso-fr', false);
+      requestAnimationFrame(() => this.draw());
+      setTimeout(() => this.draw(), 60);
     }
 
     setOptions({ colorMode, sideMode, maxVisibleLayer }) {
@@ -265,7 +267,7 @@
 
       // 1. 若由上方或平視觀看，先畫底板定位墊 (Z = 0)
       if (V[2] >= -0.05) {
-        this._drawBasePlate(ctx, N, project);
+        this._drawBasePlate(ctx, N, project, scale);
       }
 
       // 2. 嚴格拓撲深度排序 (整數格點正交投影零誤差遮擋排序)
@@ -299,14 +301,14 @@
       // 若由底部仰視 (pitch < 0)，底板畫在後面或半透明網格
       if (V[2] < -0.05) {
         ctx.globalAlpha = 0.32;
-        this._drawBasePlate(ctx, N, project);
+        this._drawBasePlate(ctx, N, project, scale);
         ctx.globalAlpha = 1;
       }
 
       ctx.restore();
     }
 
-    _drawBasePlate(ctx, N, project) {
+    _drawBasePlate(ctx, N, project, scale = 42) {
       // 底墊棋盤格
       for (let gx = 0; gx < N; gx++) {
         for (let gy = 0; gy < N; gy++) {

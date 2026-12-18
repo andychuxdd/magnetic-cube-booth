@@ -8,8 +8,8 @@
   <meta name="apple-mobile-web-app-title" content="磁力方塊神探" />
   <meta name="theme-color" content="#2563eb" />
   <title>立體神探：磁力方塊大挑戰 (iPad 攤位版)</title>
-  <link rel="manifest" href="./manifest.json" />
-  <link rel="stylesheet" href="./styles.css" />
+  <link rel="manifest" href="./manifest.json?v=4" />
+  <link rel="stylesheet" href="./styles.css?v=4" />
 </head>
 <body>
   <div class="app-shell">
@@ -19,7 +19,7 @@
         <div class="brand-logo">🧊</div>
         <div class="brand-text">
           <h1>立體神探：磁力方塊大挑戰</h1>
-          <p>20粒六面磁吸正方體 × 同層同色三視圖 × 360° 觸控立體旋轉</p>
+          <p>20粒六面磁吸正方體 × 按圖示顏色取磚 × 平視圖 × 360° 觸控立體旋轉</p>
         </div>
       </div>
       <div class="topbar-actions">
@@ -40,7 +40,7 @@
         <div class="panel-card">
           <h2 class="section-title">
             <span>1️⃣ 選擇挑戰難度</span>
-            <span class="sub-note">每關上限 20 粒</span>
+            <span class="sub-note">每色最多 4 粒・總上限 20 粒</span>
           </h2>
           <div id="tier-list" class="tier-list"></div>
 
@@ -61,7 +61,7 @@
               <div id="slot-emoji" class="slot-emoji">🎲</div>
               <div id="slot-title" class="slot-title">按下開始抽出你的立體關卡！</div>
               <div id="slot-meta" class="slot-meta">
-                <span class="badge-pill" style="background:#334155;color:#fff;">內置 40 款精選彩色造型＋無限隨機題庫</span>
+                <span class="badge-pill" style="background:#334155;color:#fff;">先看各色磁石數量 → 再看彩色平視圖限時挑戰</span>
               </div>
             </div>
           </div>
@@ -72,31 +72,71 @@
             </button>
 
             <button id="start-mission-btn" type="button" class="start-mission-btn">
-              🚀 開始拼砌挑戰！
+              📦 下一步：查看各色磁石數量 ➡️
             </button>
           </div>
 
           <div class="rules-strip">
-            <span>🔴 紅線對準桌面正面</span>
-            <span>🎨 同一層同一款顏色</span>
-            <span>📦 完成後排回 4×5 滿盒蓋印</span>
+            <span>1️⃣ 先按清單取出各色磁石</span>
+            <span>2️⃣ 按圖示顏色與平視圖限時拼砌</span>
+            <span>3️⃣ 360° 旋轉核對後排回 4×5 滿盒</span>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- ================= 畫面 2：全彩色三視圖挑戰畫面 ================= -->
+    <!-- ================= 畫面 2 (NEW)：第一步 — 先告知同學不同顏色要多少粒 ================= -->
+    <section id="screen-prep" class="screen">
+      <div class="prep-card">
+        <div class="prep-header">
+          <div class="mission-title-group" style="justify-content:center;">
+            <span id="prep-tier-badge" class="badge-pill"></span>
+            <span id="prep-mission-title" class="mission-name"></span>
+            <span id="prep-overhang-badge" class="badge-pill" style="background:#fce7f3;color:#be185d;display:none;">🧲 含懸空磁吸</span>
+          </div>
+          <h2>📦 第一步：請先從盒中取出以下顏色磁石</h2>
+          <div class="prep-rule-pill">
+            🎨 實物必須完全根據圖示顏色拼砌（同一層固定同一款顏色）
+          </div>
+        </div>
+
+        <!-- 5 種顏色磁石數量大卡 -->
+        <div id="prep-colors-grid" class="prep-colors-grid"></div>
+
+        <!-- 總數自我檢查提示 -->
+        <div id="prep-summary-strip" class="prep-summary-strip"></div>
+
+        <div class="prep-footer">
+          <button id="prep-back-btn" type="button" class="secondary-btn">⬅️ 返回重抽</button>
+          <button id="go-views-btn" type="button" class="go-views-btn">
+            🚀 已取齊磁石！顯示平視圖並開始倒數計時 ⏱️
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 畫面 3：第二步 — 全彩色平視圖與俯視圖 + 倒數計時 ================= -->
     <section id="screen-challenge" class="screen">
       <div class="mission-bar">
         <div class="mission-title-group">
-          <button id="back-home-btn" type="button" class="icon-btn">⬅️ 重抽</button>
+          <button id="back-prep-btn" type="button" class="icon-btn">📦 重看顏色粒數</button>
           <span id="ch-tier-badge" class="badge-pill"></span>
           <span id="ch-title" class="mission-name"></span>
           <span id="ch-overhang-badge" class="badge-pill" style="background:#fce7f3;color:#be185d;display:none;">🧲 含懸空磁吸</span>
         </div>
 
         <div id="inventory-bar" class="inventory-bar"></div>
-        <div id="timer-pill" class="timer-pill">⏱️ 01:30</div>
+
+        <div class="timer-group">
+          <div id="timer-pill" class="timer-pill">⏱️ 01:30</div>
+          <button id="timer-toggle-btn" type="button" class="icon-btn" title="暫停或繼續倒數">⏸️</button>
+          <button id="timer-reset-btn" type="button" class="icon-btn" title="重新倒數">🔄</button>
+        </div>
+      </div>
+
+      <!-- 視覺化倒數計時進度條 -->
+      <div class="timer-progress-track">
+        <div id="timer-progress-fill" class="timer-progress-fill"></div>
       </div>
 
       <!-- 彩色三視圖主區 -->
@@ -133,6 +173,7 @@
 
       <div class="challenge-footer">
         <div class="action-group">
+          <button id="back-home-btn" type="button" class="secondary-btn">🎲 換題重抽</button>
           <button id="hint-btn" type="button" class="secondary-btn">💡 文字錦囊</button>
           <button id="peek-btn" type="button" class="secondary-btn peek-btn">⚡ 3秒立體閃視提示</button>
         </div>
@@ -145,15 +186,15 @@
       </div>
     </section>
 
-    <!-- ================= 畫面 3：360° 觸控手動旋轉 3D 立體核對畫面 ================= -->
+    <!-- ================= 畫面 4：第三步 — 360° 觸控手動旋轉 3D 立體核對畫面 ================= -->
     <section id="screen-reveal" class="screen">
       <div class="mission-bar">
         <div class="mission-title-group">
-          <button id="back-to-views-btn" type="button" class="icon-btn">⬅️ 返回三視圖</button>
+          <button id="back-to-views-btn" type="button" class="icon-btn">⬅️ 返回平視圖（繼續計時）</button>
           <span id="rev-tier-badge" class="badge-pill"></span>
           <span id="rev-title" class="mission-name"></span>
         </div>
-        <span class="sub-note" style="color:#2563eb;font-weight:900;">👆 用手指拖曳畫面即可 360° 上下左右旋轉核對！</span>
+        <span class="sub-note" style="color:#2563eb;font-weight:900;">👆 用手指或滑鼠拖曳畫面即可 360° 自由旋轉核對顏色與形狀！</span>
       </div>
 
       <div class="reveal-layout">
@@ -161,7 +202,7 @@
         <div class="canvas-card">
           <div class="canvas-stage">
             <canvas id="cube3d-canvas"></canvas>
-            <div class="drag-hint-pill">👆 單指拖曳自由旋轉・雙指縮放</div>
+            <div class="drag-hint-pill">👆 單指拖曳 360° 旋轉・雙指/滾輪縮放</div>
             <div class="zoom-controls">
               <button id="zoom-in-btn" type="button" class="zoom-btn" title="放大">＋</button>
               <button id="zoom-out-btn" type="button" class="zoom-btn" title="縮小">－</button>
@@ -197,7 +238,7 @@
           </div>
 
           <div>
-            <div class="sub-note" style="margin-bottom:0.35rem;">🔍 彩色三視圖同步對照：</div>
+            <div class="sub-note" style="margin-bottom:0.35rem;">🔍 彩色視圖同步對照：</div>
             <div class="mini-views-row">
               <div class="mini-view-box">
                 <div>正視圖</div>
@@ -216,7 +257,7 @@
 
           <div class="pack-notice">
             📦 <strong>過關蓋印前最後一步：</strong><br />
-            請將全部 20 粒磁石拼回透明盒 <strong>4 × 5 滿格</strong>，經小助手確認零遺失即可蓋印！
+            請將全部 20 粒磁石按 5 種顏色排回透明盒 <strong>4 × 5 滿格</strong>，經小助手確認零遺失即可蓋印！
           </div>
 
           <button id="finish-next-btn" type="button" class="finish-btn">
@@ -229,7 +270,7 @@
 
   <!-- ================= 彈窗 1：3 秒立體閃視錦囊 ================= -->
   <div id="peek-modal" class="modal-backdrop">
-    <div class="modal-card" style="max-width:34rem;">
+    <div class="modal-card" style="max-width:36rem;">
       <div class="modal-header">
         <h3>⚡ 3 秒立體閃視錦囊！</h3>
         <span id="peek-countdown" class="badge-pill" style="background:#ef4444;color:#fff;font-size:1.2rem;">3</span>
@@ -245,7 +286,7 @@
   <div id="library-modal" class="modal-backdrop">
     <div class="modal-card">
       <div class="modal-header">
-        <h3>📚 全部 40 款精選關卡題庫（點擊可直接進入）</h3>
+        <h3>📚 全部 40 款精選關卡題庫（點擊先看所需顏色粒數）</h3>
         <button type="button" class="icon-btn" data-close-modal>✖ 關閉</button>
       </div>
       <div class="modal-body">
@@ -264,12 +305,14 @@
       <div class="modal-body">
         <div class="setting-row">
           <div>
-            <div class="setting-title">🎨 彩色展示模式</div>
-            <div class="setting-desc">預設同一層使用同一款顏色（1樓藍、2樓綠、3樓黃、4樓紅），清晰顯示高度層次</div>
+            <div class="setting-title">⏱️ 每局倒數計時時間</div>
+            <div class="setting-desc">進入平視圖畫面時自動啟動倒數，附進度條與最後 10 秒提示音</div>
           </div>
           <div class="seg-group">
-            <button type="button" class="seg-btn" data-setting="colorMode" data-val="layer">同層同色 (預設)</button>
-            <button type="button" class="seg-btn" data-setting="colorMode" data-val="mono">單一純色 (高難度)</button>
+            <button type="button" class="seg-btn" data-setting="timerMode" data-val="60">60 秒</button>
+            <button type="button" class="seg-btn" data-setting="timerMode" data-val="90">90 秒 (預設)</button>
+            <button type="button" class="seg-btn" data-setting="timerMode" data-val="120">120 秒</button>
+            <button type="button" class="seg-btn" data-setting="timerMode" data-val="180">180 秒</button>
           </div>
         </div>
 
@@ -281,19 +324,6 @@
           <div class="seg-group">
             <button type="button" class="seg-btn" data-setting="sideMode" data-val="right">右視圖 (預設)</button>
             <button type="button" class="seg-btn" data-setting="sideMode" data-val="left">左視圖</button>
-          </div>
-        </div>
-
-        <div class="setting-row">
-          <div>
-            <div class="setting-title">⏱️ 每局挑戰時限</div>
-            <div class="setting-desc">時間到僅閃爍提醒，不會強制踢出畫面</div>
-          </div>
-          <div class="seg-group">
-            <button type="button" class="seg-btn" data-setting="timerMode" data-val="90">90 秒</button>
-            <button type="button" class="seg-btn" data-setting="timerMode" data-val="120">120 秒</button>
-            <button type="button" class="seg-btn" data-setting="timerMode" data-val="180">180 秒</button>
-            <button type="button" class="seg-btn" data-setting="timerMode" data-val="0">正計時(不限)</button>
           </div>
         </div>
 
@@ -319,13 +349,13 @@
     </div>
   </div>
 
-  <script src="./puzzles.js"></script>
-  <script src="./engine3d.js"></script>
-  <script src="./app.js"></script>
+  <script src="./puzzles.js?v=4"></script>
+  <script src="./engine3d.js?v=4"></script>
+  <script src="./app.js?v=4"></script>
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').catch(() => {});
+        navigator.serviceWorker.register('./sw.js?v=4').then((reg) => reg.update()).catch(() => {});
       });
     }
   </script>
